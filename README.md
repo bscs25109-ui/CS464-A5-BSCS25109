@@ -1,44 +1,59 @@
-# CS464 Assignment 04 · Muhammad Abu Bakar · BSCS25109
-
-**Video :** https://drive.google.com/file/d/1JBzpAhYWqTwYMkdfERqWE1-XZMXaqys5/view?usp=sharing
-
+# CS464 Assignment 05 · Muhammad Abu Bakar · BSCS25109
+ 
+**Video (90–180 s):** [PASTE YOUR UNLISTED YOUTUBE OR GOOGLE DRIVE LINK HERE]
+ 
 <p>
-<img src="Docs/hud-16x9.png" width="320" alt="The HUD at 16:9">
-<img src="Docs/hud-4x3.png" width="240" alt="The HUD at 4:3">
-<img src="Docs/hud-gray.png" width="320" alt="The HUD in grayscale">
+<img src="Docs/level-1.png" width="320" alt="Level 1 in its own light">
+<img src="Docs/level-4.png" width="320" alt="Level 4 in its own light">
+<img src="Docs/build-framestats.png" width="240" alt="FrameStats on the HUD of a build">
 </p>
 
-Started from my Assignment 03 repo (the five levels), copied with its history. Scenes: MainMenu 0, Level_1 to Level_5 at 1 to 5, Credits 6.
+Additional performance screenshot:
+<img src="Docs/profiler-after.png" width="320" alt="Unity Profiler after optimization">
 
-## Settings
 
-| Part | Setting | Value | Why |
+I started from my Assignment 04 repo (the five levels) and copied its history. Scenes: MainMenu 0, Level_1 to Level_5 at 1 to 5, Credits 6. The code from before the fix is saved in the git tag `a5-before`.
+ 
+## The lights
+ 
+| Level | Mood | Sun · intensity | Ambient | Fog · density | Lamps · range | Lamp mode | Why |
+|---|---|---|---|---|---|---|---|
+| Menu (0) | A room with the lights on | #FFFFFF · 0.60 | #4A5568 | None | — | — | Bright and flat, so the buttons and text are easy to read. |
+| 1 | Morning | #FFF1D6 · 1.10 | #8096A8 | #DCE7EC · 0.000 | 1 · 6 m | Baked | Warm, bright sun feels like morning. No fog, so the level is clear. The lamp never moves, so baking it costs nothing while playing. |
+| 2 | Afternoon | #FFF4DF · 0.95 | #AAB8C4 | #E7DCCB · 0.004 | 2 · 5 m, 4 m | Mixed | Bright daylight with a light warm haze. Two lamps help the darker corners. Mixed lets them light the player and still give soft baked light. |
+| 3 | Night fire | #FFB36B · 0.28 | #34313D | #59443D · 0.010 | 1 · 9 m | Realtime | The darkest level. The lamp is the fire and its light changes, so it has to be realtime. |
+| 4 | Ice cavern | #B9DDFF · 0.55 | #607D9B | #A9D7E8 · 0.020 | 1 · 7 m | Baked | Blue light and blue fog feel cold. The lamp never moves, so it is baked. |
+| 5 | The storm | #9AA9C0 · 0.50 | #39475B | #52647A · 0.030 | 1 · 12 m | Realtime | Dark colours and the thickest fog (0.030) make it tense. The lamp is realtime so it can change. |
+ 
+## The door
+ 
+| Setting | Value | Why |
+|---|---|---|
+| Clips · swing | Door_Open, Door_Close reversed · 0.6 s · 92° | Two clips give a smooth open and a smooth close. |
+| The curve | Ease with a small overshoot: 68.7° at 0.15 s, peak 96.9° at 0.38 s | The door starts fast, goes a little past its stop and settles, so it does not move like a robot. |
+| Close delay · range | 1.5 s · 3 m | The player has time to walk through before it closes. |
+| Blend · exit time | 0.08 s · at a clip's end only | A short blend looks smooth, and the door only finishes a state when the clip ends. |
+| Animation Events | Door_Open 0.02 s: door-open · Door_Close 0.58 s: door-shut | The latch and the thud play on the exact frame, so the clip owns the sound. |
+ 
+## The frame, in a development build
+ 
+Measured in a development build, on my own computer, with the same level and the same 60 seconds of play before and after.
+ 
+| Reading | Before | After | Cause |
 |---|---|---|---|
-| A | Harmony · base hue | triadic · 174° | Teal base. Magenta (294°) and yellow (54°) are the other two, used for hazards and pickups. |
-| A | Dark · mid · light | #182B29 · #3C9E94 · #E9F7F6 | Far apart in grayscale (28, 8F, F4), so it still reads without colour. |
-| A | Accents | #FFED4D · #762080 | Yellow for pickups and score (bright in gray), purple for hazards (dark in gray). |
-| A | HUD text on its panel | 13.48 : 1 | #E9F7F6 on #182B29, measured. Warning text is 7.68 : 1, score is 12.34 : 1. |
-| A | Dark label on the button | 5.51 : 1 | #0F1A18 on #3C9E94. White would only be 3.23 : 1. |
-| B | Music · SFX groups, as mixed | −8 dB · −2 dB | So effects stand out over the music. Exposed as MusicVolume and SfxVolume. |
-| B | Slider at 1 · 0.5 · 0.0001 | 0 dB · −6 dB · −80 dB | Log10(value) × 20. Min is 0.0001 since Log10(0) breaks. |
-| C | Hum, in Level 2 | Logarithmic · Min 1.5 m · Max 12 m | Small machine, so a natural fade. Max is about half the arena. |
-| C | Beacon, in Level 5 | Linear · Min 2 m · Max 20 m | It marks the exit. Linear is silent at Max and rises steadily, like a compass. |
-| C | AudioListener | on the player (empty object with ListenerOnPlayer) | My camera is high above the arena, so distance would be measured from the sky. |
-| D | unlocked | int · default 1 | New game = only Level 1 open. |
-| D | best1 … best5 | float · HasKey first | A missing time reading as 0 would beat every real time. |
-| D | MusicVolume | float · default 1 | Missing key should mean full volume, not silence. |
-
+| Average frame | 20.23 ms | 11.437 ms | 	Coin pooling can reduce the repeated allocation and garbage-collection overhead caused by creating and destroying coins. An actual frame-time measurement is needed to quantify the change. |
+| Worst frame | 1945 ms | 1233.294 ms | Before the fix, repeatedly creating and destroying coins could cause garbage-collection spikes. The pool reuses coins and is intended to reduce those spikes; the size of any improvement was not measured. |
+| Batches | 20| 90 | Props that never move were marked Batching Static, and props of the same kind share one material. |
+| GC Allocated In Frame | 100 KB | 22.8 KB | The coin pool reuses coins, so nothing new is made while playing. |
+ 
 ## Answers
-
-1. **What `Time.timeScale = 0` stops in my game, and what it doesn't:** It freezes enemies, the countdown, physics, coins and hazards. Update still runs, so PlayerController returns early when PauseMenu.IsPaused is true. Audio isn't stopped by it: AudioListener.pause mutes 3D sounds, while music and clicks ignore it so the sliders stay audible while paused.
-
-2. **What survives a LoadScene in my game, and how:** DontDestroyOnLoad objects, statics and PlayerPrefs. My AudioSystem prefab is in every scene and its singleton check destroys extra copies. Time.timeScale, AudioListener.pause and IsPaused survive too, so I call Resume() before every load. Unlocks, best times and volumes are saved in PlayerPrefs, only through SaveData.
-
-3. **Why every PlayerPrefs read in my game has a default:** A key doesn't exist until it's saved, like on a first run or after Clear All PlayerPrefs. Without defaults, GetInt gives 0 and locks Level 1, and GetFloat gives silence or a best time of 0. So unlocked and volumes default to 1, and best times check HasKey.
-
-4. **An exception a forgotten unsubscribe would throw, and why mine can't:** The event keeps a reference to each listener. Without -= in OnDisable, a restart destroys the bar but leaves its listener, and the next Damaged call throws a MissingReferenceException. Mine can't: every listener uses += in OnEnable and -= in OnDisable.
-
+ 
+1. **Which mode my sun and one lamp use, and what that costs me:** My sun is a Directional Light set to Realtime, because my script changes its colour and brightness when a level starts. In Level 1 my lamp is Baked because it never moves. Baked costs almost nothing while playing, but it only lights objects that never move, so the player needs light probes. Realtime costs more every frame.
+2. **What my Animator Controller's parameter does, and why the swing is not in the script:** The `Open` bool is the only thing my script sets. When the player presses E, the script sets it, and the Animator plays Door_Open or Door_Close. The swing is not in the script because the clips hold the ease, the overshoot and the sound events at exact frames. I can change how the door feels without changing any code.
+3. **What allocated in my Update, and what the fix was:** My PickupStress test script created and destroyed coins in Update. Every coin made garbage, and the garbage collector had to clean it up. I fixed it with a CoinPool that makes 15 coins at the start. A collected coin is switched off and reused, so nothing is created or destroyed while playing.
+4. **My worst frame before the fix: what it was, what caused it, what it became:** Before the fix, my worst frame was [YOUR ms]. It was a spike caused by [YOUR CAUSE, for example GC.Collect or rendering]. After the coin pool and static batching it became [YOUR ms]. I measured both in a development build, in the same level, for the same 60 seconds.
+5. **What I cut, and why (Part D):** I left out camera shake on purpose. My camera is high and looks straight down at a small arena, so shaking it would make the hazards and coins harder to see. I kept the camera steady so the player can read the level. The light, the door and the sounds already give enough feedback.
 ## Credits
-
-- All 8 sounds (pickup, hit, button, win, lose, music loop, hum, beacon) · generated from sine waves by generate_audio.py, written with help from AI · this repository · CC0
-
+ 
+- `sfx_door_open.wav`, `sfx_door_shut.wav` · made with a short Python script (wave module) · this repository · CC0
+- Assignment 04 sound effects · made from sine waves with help from AI · this repository · CC0
