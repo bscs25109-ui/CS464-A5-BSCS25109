@@ -1,6 +1,6 @@
 # CS464 Assignment 05 · Muhammad Abu Bakar · BSCS25109
  
-**Video (90–180 s):** [PASTE YOUR UNLISTED YOUTUBE OR GOOGLE DRIVE LINK HERE]
+**Video (90–180 s):** https://drive.google.com/file/d/1qUcGa3QogZLm7usEYVGTa9nURQUjg_F0/view?usp=sharing
  
 <p>
 <img src="Docs/level-1.png" width="320" alt="Level 1 in its own light">
